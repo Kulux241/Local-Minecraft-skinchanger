@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "skinchanger",
+  "version": "1.0.0",
+  "name": "Skin Changer",
+  "description": "Change your skin locally",
+  "authors": ["Kulux"],
+  "contact": {},
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.localskinchanger.SkinChangerClient"
+    ]
+  },
+  "mixins": [
+    "skinchanger.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.14.0",
+    "minecraft": ">=1.21",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}
