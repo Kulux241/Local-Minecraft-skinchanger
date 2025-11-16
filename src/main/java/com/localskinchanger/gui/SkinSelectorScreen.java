@@ -1,4 +1,4 @@
-package com.localskinchanger.gui;
+﻿package com.localskinchanger.gui;
 
 import com.localskinchanger.SkinChangerClient;
 import com.localskinchanger.util.SkinLoader;
