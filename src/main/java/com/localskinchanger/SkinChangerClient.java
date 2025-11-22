@@ -7,7 +7,6 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
-import net.minecraft.entity.player.PlayerSkinType;
 import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
@@ -17,7 +16,7 @@ public class SkinChangerClient implements ClientModInitializer {
 
     public static Identifier customSkinIdentifier = null;
     public static String currentSkinName = null;
-    public static PlayerSkinType customSkinModel = PlayerSkinType.WIDE;
+    public static String customSkinModel = "default";  // "default" or "slim"
     private static KeyBinding openMenuKey;
 
     @Override
@@ -33,7 +32,7 @@ public class SkinChangerClient implements ClientModInitializer {
                 "key.skinchanger.openmenu",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_RIGHT_CONTROL,
-                KeyBinding.Category.MISC
+                "key.categories.misc"
         );
         KeyBindingHelper.registerKeyBinding(openMenuKey);
 
@@ -47,6 +46,6 @@ public class SkinChangerClient implements ClientModInitializer {
     public static void resetSkin() {
         customSkinIdentifier = null;
         currentSkinName = null;
-        customSkinModel = PlayerSkinType.WIDE;
+        customSkinModel = "default";
     }
 }

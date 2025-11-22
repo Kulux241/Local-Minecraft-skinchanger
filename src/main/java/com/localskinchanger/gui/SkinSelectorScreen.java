@@ -1,4 +1,4 @@
-﻿package com.localskinchanger.gui;
+package com.localskinchanger.gui;
 
 import com.localskinchanger.SkinChangerClient;
 import com.localskinchanger.util.SkinLoader;
@@ -356,14 +356,14 @@ public class SkinSelectorScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double verticalAmount) {  // REMOVED horizontalAmount
         if (!showingDownloadUI && !showingEditUI && skinFiles.size() > ITEMS_PER_PAGE) {
             scrollOffset = Math.max(0, Math.min(skinFiles.size() - ITEMS_PER_PAGE,
                     scrollOffset - (int) verticalAmount));
             this.clearAndInit();
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+        return super.mouseScrolled(mouseX, mouseY, verticalAmount);  // REMOVED horizontalAmount
     }
 
     private void toggleDownloadUI() {
@@ -528,7 +528,7 @@ public class SkinSelectorScreen extends Screen {
                 SkinChangerClient.customSkinModel = SkinLoader.getSkinModel(selectedSkin);
 
                 if (client.player != null) {
-                    String modelType = SkinChangerClient.customSkinModel == net.minecraft.entity.player.PlayerSkinType.SLIM ? "Slim" : "Wide";
+                    String modelType = SkinChangerClient.customSkinModel.equals("slim") ? "Slim" : "Wide";
                     client.player.sendMessage(Text.literal("Applied: " + selectedSkin + " (" + modelType + ")"), false);
                 }
             }
