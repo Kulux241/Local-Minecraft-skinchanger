@@ -2,7 +2,7 @@ package com.localskinchanger.gui;
 
 import com.localskinchanger.SkinChangerClient;
 import com.localskinchanger.util.SkinLoader;
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
@@ -229,6 +229,11 @@ public class SkinSelectorScreen extends Screen {
         );
     }
 
+    // Helper method for centered text (1.19.4 compatibility)
+    private void drawCenteredText(MatrixStack matrices, net.minecraft.client.font.TextRenderer textRenderer, Text text, int centerX, int y, int color) {
+        textRenderer.draw(matrices, text, (float)(centerX - textRenderer.getWidth(text) / 2), (float)y, color);
+    }
+
     private void initEditUI(int centerX) {
         if (selectedIndex < 0 || selectedIndex >= skinFiles.size()) {
             showingEditUI = false;
@@ -294,52 +299,53 @@ public class SkinSelectorScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
+    public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
+        this.renderBackground(matrices);
+        super.render(matrices, mouseX, mouseY, delta);
 
         int centerX = this.width / 2;
 
         // Title
-        context.drawCenteredTextWithShadow(this.textRenderer,
+        drawCenteredText(matrices, this.textRenderer,
                 Text.literal("Skin Changer"),
                 centerX, 15, 0xFFFFFF);
 
         if (showingDownloadUI) {
-            context.drawCenteredTextWithShadow(this.textRenderer,
+            drawCenteredText(matrices, this.textRenderer,
                     Text.literal("Download Skin from URL"),
                     centerX, 35, 0xFFFFFF);
 
-            context.drawText(this.textRenderer, Text.literal("URL:"), centerX - 150, 78, 0xFFFFFF, false);
-            if (urlField != null) urlField.render(context, mouseX, mouseY, delta);
+            this.textRenderer.draw(matrices, Text.literal("URL:"), centerX - 150, 78, 0xFFFFFF);
+            if (urlField != null) urlField.render(matrices, mouseX, mouseY, delta);
 
-            context.drawText(this.textRenderer, Text.literal("Filename:"), centerX - 150, 118, 0xFFFFFF, false);
-            if (nameField != null) nameField.render(context, mouseX, mouseY, delta);
+            this.textRenderer.draw(matrices, Text.literal("Filename:"), centerX - 150, 118, 0xFFFFFF);
+            if (nameField != null) nameField.render(matrices, mouseX, mouseY, delta);
 
             if (!downloadStatus.isEmpty()) {
-                context.drawCenteredTextWithShadow(this.textRenderer,
+                drawCenteredText(matrices, this.textRenderer,
                         Text.literal(downloadStatus),
                         centerX, 210, 0xFFFFFF);
             }
         } else if (showingEditUI) {
             if (selectedIndex >= 0 && selectedIndex < skinFiles.size()) {
-                context.drawCenteredTextWithShadow(this.textRenderer,
+                drawCenteredText(matrices, this.textRenderer,
                         Text.literal("Edit: " + skinFiles.get(selectedIndex)),
                         centerX, 35, 0xFFFFFF);
 
-                context.drawText(this.textRenderer, Text.literal("New name:"), centerX - 150, 78, 0xFFFFFF, false);
-                if (editNameField != null) editNameField.render(context, mouseX, mouseY, delta);
+                this.textRenderer.draw(matrices, Text.literal("New name:"), centerX - 150, 78, 0xFFFFFF);
+                if (editNameField != null) editNameField.render(matrices, mouseX, mouseY, delta);
             }
         } else {
             // Normal mode
             if (skinFiles.isEmpty()) {
-                context.drawCenteredTextWithShadow(this.textRenderer,
+                drawCenteredText(matrices, this.textRenderer,
                         Text.literal("No skins found!"),
                         centerX, 35, 0xFF5555);
-                context.drawCenteredTextWithShadow(this.textRenderer,
+                drawCenteredText(matrices, this.textRenderer,
                         Text.literal("Click 'Download Skin' to add skins"),
                         centerX, 47, 0xAAAAAA);
             } else {
-                context.drawCenteredTextWithShadow(this.textRenderer,
+                drawCenteredText(matrices, this.textRenderer,
                         Text.literal("Available Skins (" + skinFiles.size() + " total) - Page " +
                                 (scrollOffset / ITEMS_PER_PAGE + 1) + "/" +
                                 ((skinFiles.size() - 1) / ITEMS_PER_PAGE + 1)),
@@ -348,7 +354,7 @@ public class SkinSelectorScreen extends Screen {
 
             // Show current active skin
             if (SkinChangerClient.currentSkinName != null) {
-                context.drawCenteredTextWithShadow(this.textRenderer,
+                drawCenteredText(matrices, this.textRenderer,
                         Text.literal("Active: " + SkinChangerClient.currentSkinName),
                         centerX, this.height - 70, 0x55FF55);
             }
