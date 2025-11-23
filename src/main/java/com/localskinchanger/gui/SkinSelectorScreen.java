@@ -8,6 +8,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import net.minecraft.client.gui.DrawableHelper;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -93,7 +94,6 @@ public class SkinSelectorScreen extends Screen {
             boolean isSelected = skinIndex == selectedIndex;
             boolean isActive = skinName.equals(SkinChangerClient.currentSkinName);
 
-            // Truncate name if too long
             String displayName = skinName;
             if (displayName.length() > 35) {
                 displayName = displayName.substring(0, 32) + "...";
@@ -101,137 +101,119 @@ public class SkinSelectorScreen extends Screen {
 
             String prefix = isActive ? "✔ " : (isSelected ? "→ " : "");
 
-            this.addDrawableChild(ButtonWidget.builder(
-                            Text.literal(prefix + displayName),
-                            button -> {
-                                selectedIndex = skinIndex;
-                                this.clearAndInit();
-                            })
-                    .dimensions(centerX - 150, startY + i * 25, 300, 20)
-                    .build()
-            );
+            this.addDrawableChild(new ButtonWidget(
+                    centerX - 150, startY + i * 25, 300, 20,
+                    Text.literal(prefix + displayName),
+                    button -> {
+                        selectedIndex = skinIndex;
+                        this.clearAndInit();
+                    }
+            ));
         }
 
         // Scroll up button
         if (scrollOffset > 0) {
-            this.addDrawableChild(ButtonWidget.builder(
-                            Text.literal("▲ Scroll Up"),
-                            button -> {
-                                scrollOffset = Math.max(0, scrollOffset - 1);
-                                this.clearAndInit();
-                            })
-                    .dimensions(centerX - 150, startY + ITEMS_PER_PAGE * 25 + 5, 145, 20)
-                    .build()
-            );
+            this.addDrawableChild(new ButtonWidget(
+                    centerX - 150, startY + ITEMS_PER_PAGE * 25 + 5, 145, 20,
+                    Text.literal("▲ Scroll Up"),
+                    button -> {
+                        scrollOffset = Math.max(0, scrollOffset - 1);
+                        this.clearAndInit();
+                    }
+            ));
         }
 
         // Scroll down button
         if (scrollOffset + ITEMS_PER_PAGE < skinFiles.size()) {
-            this.addDrawableChild(ButtonWidget.builder(
-                            Text.literal("▼ Scroll Down"),
-                            button -> {
-                                scrollOffset = Math.min(skinFiles.size() - ITEMS_PER_PAGE, scrollOffset + 1);
-                                this.clearAndInit();
-                            })
-                    .dimensions(centerX + 5, startY + ITEMS_PER_PAGE * 25 + 5, 145, 20)
-                    .build()
-            );
+            this.addDrawableChild(new ButtonWidget(
+                    centerX + 5, startY + ITEMS_PER_PAGE * 25 + 5, 145, 20,
+                    Text.literal("▼ Scroll Down"),
+                    button -> {
+                        scrollOffset = Math.min(skinFiles.size() - ITEMS_PER_PAGE, scrollOffset + 1);
+                        this.clearAndInit();
+                    }
+            ));
         }
 
         // Download button
-        this.addDrawableChild(ButtonWidget.builder(
-                        Text.literal("+ Download Skin"),
-                        button -> toggleDownloadUI())
-                .dimensions(centerX - 205, this.height - 55, 100, 20)
-                .build()
-        );
+        this.addDrawableChild(new ButtonWidget(
+                centerX - 205, this.height - 55, 100, 20,
+                Text.literal("+ Download Skin"),
+                button -> toggleDownloadUI()
+        ));
 
         // Edit button (only if selected)
         if (selectedIndex >= 0 && selectedIndex < skinFiles.size()) {
-            this.addDrawableChild(ButtonWidget.builder(
-                            Text.literal("✏ Edit"),
-                            button -> toggleEditUI())
-                    .dimensions(centerX - 205, this.height - 30, 100, 20)
-                    .build()
-            );
+            this.addDrawableChild(new ButtonWidget(
+                    centerX - 205, this.height - 30, 100, 20,
+                    Text.literal("✏ Edit"),
+                    button -> toggleEditUI()
+            ));
         }
 
         // Apply button
-        this.addDrawableChild(ButtonWidget.builder(
-                        Text.literal("Apply Skin"),
-                        button -> applySkin())
-                .dimensions(centerX - 102, this.height - 55, 100, 20)
-                .build()
-        );
+        this.addDrawableChild(new ButtonWidget(
+                centerX - 102, this.height - 55, 100, 20,
+                Text.literal("Apply Skin"),
+                button -> applySkin()
+        ));
 
         // Reset button
-        this.addDrawableChild(ButtonWidget.builder(
-                        Text.literal("Reset to Default"),
-                        button -> resetSkin())
-                .dimensions(centerX + 2, this.height - 55, 100, 20)
-                .build()
-        );
+        this.addDrawableChild(new ButtonWidget(
+                centerX + 2, this.height - 55, 100, 20,
+                Text.literal("Reset to Default"),
+                button -> resetSkin()
+        ));
 
         // Close button
-        this.addDrawableChild(ButtonWidget.builder(
-                        Text.literal("Close"),
-                        button -> this.close())
-                .dimensions(centerX - 50, this.height - 30, 100, 20)
-                .build()
-        );
+        this.addDrawableChild(new ButtonWidget(
+                centerX - 50, this.height - 30, 100, 20,
+                Text.literal("Close"),
+                button -> this.close()
+        ));
     }
 
     private void initDownloadUI(int centerX) {
         // Back button
-        this.addDrawableChild(ButtonWidget.builder(
-                        Text.literal("← Back"),
-                        button -> toggleDownloadUI())
-                .dimensions(centerX - 150, 50, 60, 20)
-                .build()
-        );
+        this.addDrawableChild(new ButtonWidget(
+                centerX - 150, 50, 60, 20,
+                Text.literal("← Back"),
+                button -> toggleDownloadUI()
+        ));
 
         urlField = new TextFieldWidget(this.textRenderer, centerX - 150, 90, 300, 20, Text.literal("URL"));
         urlField.setMaxLength(500);
-        urlField.setPlaceholder(Text.literal("https://..."));
+        urlField.setText("https://...");  // Use setText instead of setPlaceholder
         this.addSelectableChild(urlField);
         this.setInitialFocus(urlField);
 
         nameField = new TextFieldWidget(this.textRenderer, centerX - 150, 130, 300, 20, Text.literal("Name"));
         nameField.setMaxLength(100);
-        nameField.setPlaceholder(Text.literal("my_skin.png"));
+        nameField.setText("my_skin.png");  // Use setText instead of setPlaceholder
         this.addSelectableChild(nameField);
 
-        // Fixed toggle - doesn't reinitialize
-        final ButtonWidget toggleButton = ButtonWidget.builder(
-                        Text.literal(downloadAsSlim ? "Model: Slim ✔" : "Model: Wide"),
-                        button -> {
-                            downloadAsSlim = !downloadAsSlim;
-                            button.setMessage(Text.literal(downloadAsSlim ? "Model: Slim ✔" : "Model: Wide"));
-                        })
-                .dimensions(centerX - 150, 170, 140, 20)
-                .build();
+        // Toggle button
+        this.addDrawableChild(new ButtonWidget(
+                centerX - 150, 170, 140, 20,
+                Text.literal(downloadAsSlim ? "Model: Slim ✔" : "Model: Wide"),
+                button -> {
+                    downloadAsSlim = !downloadAsSlim;
+                    button.setMessage(Text.literal(downloadAsSlim ? "Model: Slim ✔" : "Model: Wide"));
+                }
+        ));
 
-        this.addDrawableChild(toggleButton);
-
-        this.addDrawableChild(ButtonWidget.builder(
-                        Text.literal("Download"),
-                        button -> downloadSkin())
-                .dimensions(centerX + 10, 170, 140, 20)
-                .build()
-        );
+        this.addDrawableChild(new ButtonWidget(
+                centerX + 10, 170, 140, 20,
+                Text.literal("Download"),
+                button -> downloadSkin()
+        ));
 
         // Close button
-        this.addDrawableChild(ButtonWidget.builder(
-                        Text.literal("Close"),
-                        button -> this.close())
-                .dimensions(centerX - 50, this.height - 30, 100, 20)
-                .build()
-        );
-    }
-
-    // Helper method for centered text (1.19.4 compatibility)
-    private void drawCenteredText(MatrixStack matrices, net.minecraft.client.font.TextRenderer textRenderer, Text text, int centerX, int y, int color) {
-        textRenderer.draw(matrices, text, (float)(centerX - textRenderer.getWidth(text) / 2), (float)y, color);
+        this.addDrawableChild(new ButtonWidget(
+                centerX - 50, this.height - 30, 100, 20,
+                Text.literal("Close"),
+                button -> this.close()
+        ));
     }
 
     private void initEditUI(int centerX) {
@@ -242,16 +224,14 @@ public class SkinSelectorScreen extends Screen {
         }
 
         // Back button
-        this.addDrawableChild(ButtonWidget.builder(
-                        Text.literal("← Back"),
-                        button -> toggleEditUI())
-                .dimensions(centerX - 150, 50, 60, 20)
-                .build()
-        );
+        this.addDrawableChild(new ButtonWidget(
+                centerX - 150, 50, 60, 20,
+                Text.literal("← Back"),
+                button -> toggleEditUI()
+        ));
 
         String currentName = skinFiles.get(selectedIndex);
 
-        // ONLY set editAsSlim if it hasn't been set yet (first time opening edit)
         if (!showingEditUI) {
             editAsSlim = currentName.toLowerCase().contains("slim") || currentName.toLowerCase().contains("alex");
         }
@@ -262,40 +242,34 @@ public class SkinSelectorScreen extends Screen {
         this.addSelectableChild(editNameField);
         this.setInitialFocus(editNameField);
 
-        // Create the toggle button and store reference
-        final ButtonWidget toggleButton = ButtonWidget.builder(
-                        Text.literal(editAsSlim ? "Model: Slim ✔" : "Model: Wide"),
-                        button -> {
-                            editAsSlim = !editAsSlim; // Toggle
-                            // Update button text WITHOUT reinitializing
-                            button.setMessage(Text.literal(editAsSlim ? "Model: Slim ✔" : "Model: Wide"));
-                        })
-                .dimensions(centerX - 150, 130, 140, 20)
-                .build();
+        // Toggle button
+        this.addDrawableChild(new ButtonWidget(
+                centerX - 150, 130, 140, 20,
+                Text.literal(editAsSlim ? "Model: Slim ✔" : "Model: Wide"),
+                button -> {
+                    editAsSlim = !editAsSlim;
+                    button.setMessage(Text.literal(editAsSlim ? "Model: Slim ✔" : "Model: Wide"));
+                }
+        ));
 
-        this.addDrawableChild(toggleButton);
+        this.addDrawableChild(new ButtonWidget(
+                centerX + 10, 130, 140, 20,
+                Text.literal("Save Changes"),
+                button -> saveEdit()
+        ));
 
-        this.addDrawableChild(ButtonWidget.builder(
-                        Text.literal("Save Changes"),
-                        button -> saveEdit())
-                .dimensions(centerX + 10, 130, 140, 20)
-                .build()
-        );
-
-        this.addDrawableChild(ButtonWidget.builder(
-                        Text.literal("Delete Skin"),
-                        button -> deleteSkin())
-                .dimensions(centerX - 50, 170, 100, 20)
-                .build()
-        );
+        this.addDrawableChild(new ButtonWidget(
+                centerX - 50, 170, 100, 20,
+                Text.literal("Delete Skin"),
+                button -> deleteSkin()
+        ));
 
         // Close button
-        this.addDrawableChild(ButtonWidget.builder(
-                        Text.literal("Close"),
-                        button -> this.close())
-                .dimensions(centerX - 50, this.height - 30, 100, 20)
-                .build()
-        );
+        this.addDrawableChild(new ButtonWidget(
+                centerX - 50, this.height - 30, 100, 20,
+                Text.literal("Close"),
+                button -> this.close()
+        ));
     }
 
     @Override
@@ -306,12 +280,12 @@ public class SkinSelectorScreen extends Screen {
         int centerX = this.width / 2;
 
         // Title
-        drawCenteredText(matrices, this.textRenderer,
+        DrawableHelper.drawCenteredText(matrices, this.textRenderer,
                 Text.literal("Skin Changer"),
                 centerX, 15, 0xFFFFFF);
 
         if (showingDownloadUI) {
-            drawCenteredText(matrices, this.textRenderer,
+            DrawableHelper.drawCenteredText(matrices, this.textRenderer,
                     Text.literal("Download Skin from URL"),
                     centerX, 35, 0xFFFFFF);
 
@@ -322,13 +296,13 @@ public class SkinSelectorScreen extends Screen {
             if (nameField != null) nameField.render(matrices, mouseX, mouseY, delta);
 
             if (!downloadStatus.isEmpty()) {
-                drawCenteredText(matrices, this.textRenderer,
+                DrawableHelper.drawCenteredText(matrices, this.textRenderer,
                         Text.literal(downloadStatus),
                         centerX, 210, 0xFFFFFF);
             }
         } else if (showingEditUI) {
             if (selectedIndex >= 0 && selectedIndex < skinFiles.size()) {
-                drawCenteredText(matrices, this.textRenderer,
+                DrawableHelper.drawCenteredText(matrices, this.textRenderer,
                         Text.literal("Edit: " + skinFiles.get(selectedIndex)),
                         centerX, 35, 0xFFFFFF);
 
@@ -338,14 +312,14 @@ public class SkinSelectorScreen extends Screen {
         } else {
             // Normal mode
             if (skinFiles.isEmpty()) {
-                drawCenteredText(matrices, this.textRenderer,
+                DrawableHelper.drawCenteredText(matrices, this.textRenderer,
                         Text.literal("No skins found!"),
                         centerX, 35, 0xFF5555);
-                drawCenteredText(matrices, this.textRenderer,
+                DrawableHelper.drawCenteredText(matrices, this.textRenderer,
                         Text.literal("Click 'Download Skin' to add skins"),
                         centerX, 47, 0xAAAAAA);
             } else {
-                drawCenteredText(matrices, this.textRenderer,
+                DrawableHelper.drawCenteredText(matrices, this.textRenderer,
                         Text.literal("Available Skins (" + skinFiles.size() + " total) - Page " +
                                 (scrollOffset / ITEMS_PER_PAGE + 1) + "/" +
                                 ((skinFiles.size() - 1) / ITEMS_PER_PAGE + 1)),
@@ -354,7 +328,7 @@ public class SkinSelectorScreen extends Screen {
 
             // Show current active skin
             if (SkinChangerClient.currentSkinName != null) {
-                drawCenteredText(matrices, this.textRenderer,
+                DrawableHelper.drawCenteredText(matrices, this.textRenderer,
                         Text.literal("Active: " + SkinChangerClient.currentSkinName),
                         centerX, this.height - 70, 0x55FF55);
             }
@@ -362,14 +336,14 @@ public class SkinSelectorScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double verticalAmount) {  // REMOVED horizontalAmount
+    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
         if (!showingDownloadUI && !showingEditUI && skinFiles.size() > ITEMS_PER_PAGE) {
             scrollOffset = Math.max(0, Math.min(skinFiles.size() - ITEMS_PER_PAGE,
-                    scrollOffset - (int) verticalAmount));
+                    scrollOffset - (int) amount));
             this.clearAndInit();
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, verticalAmount);  // REMOVED horizontalAmount
+        return super.mouseScrolled(mouseX, mouseY, amount);
     }
 
     private void toggleDownloadUI() {
@@ -382,13 +356,10 @@ public class SkinSelectorScreen extends Screen {
 
     private void toggleEditUI() {
         if (showingEditUI) {
-            // Closing edit mode - reset the flag
             showingEditUI = false;
-            editAsSlim = false; // Reset for next time
+            editAsSlim = false;
         } else {
-            // Opening edit mode
             showingEditUI = true;
-            // editAsSlim will be set in initEditUI
         }
         this.clearAndInit();
     }
@@ -399,12 +370,12 @@ public class SkinSelectorScreen extends Screen {
         String url = urlField.getText().trim();
         String filename = nameField.getText().trim();
 
-        if (url.isEmpty()) {
+        if (url.isEmpty() || url.equals("https://...")) {
             downloadStatus = "Please enter a URL";
             return;
         }
 
-        if (filename.isEmpty()) {
+        if (filename.isEmpty() || filename.equals("my_skin.png")) {
             filename = "downloaded_skin";
         }
 
